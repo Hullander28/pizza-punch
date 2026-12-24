@@ -1728,7 +1728,7 @@ drawSettings=function(){camX=(frame*.3)%300;drawBG();vignette();topBar('SETTINGS
  const tg=(l,on,f,c)=>[l,on,f,c];const G=[tg('HAPTICS',SV.hap!==false?'ON':'OFF',()=>{SV.hap=SV.hap===false;save();if(SV.hap!==false)haptic('kick');}),tg('SCREEN SHAKE',SV.noShake?'OFF':SV.lowShake?'LOW':'FULL',()=>{if(SV.noShake){SV.noShake=false;SV.lowShake=false;}else if(SV.lowShake){SV.noShake=true;}else SV.lowShake=true;save();shake=8;}),tg('GRAPHICS',HQ()?'HI':'LO',()=>setQ(HQ()?'LO':'HI')),tg('ONLINE',fb().user?'SIGNED IN':'SIGN IN',()=>{state='account';})];
  G.forEach(([l,val,f],i)=>{const x=58+(i%2)*186,y=118+Math.floor(i/2)*34;btn(x,y,178,28,'',val==='OFF'||val==='SIGN IN'||val==='LO'?'#3a2f60':'#1f7a48',f);T_(l,x+12,y+17,'bold 9px '+FONT,'#fff');X.font='bold 9px '+FONT;T_(val,x+166-X.measureText(val).width,y+17,'bold 9px '+FONT,'#ffd23a');});
  btn(58,190,178,26,'REPLAY TUTORIAL','#d86a1c',startTutorial,'bold 9px '+FONT);btn(244,190,178,26,'RESET DATA','#6a1a2a',resetData,'bold 9px '+FONT);
- T_('13+ confirmed at first launch · sounds synthesized in-game',58,238,'6px '+FONT,'#9a9ac0');T_('v34',400,252,'6px '+FONT,'#666');};
+ T_('13+ confirmed at first launch · sounds synthesized in-game',58,238,'6px '+FONT,'#9a9ac0');T_('v35',400,252,'6px '+FONT,'#666');};
 // ---- pause menu ----
 function togglePause(){if(state!=='play'||card)return;UIK.paused=!UIK.paused;}
 {const _up=update;update=function(){if(UIK.paused&&state==='play')return;if(state!=='play')UIK.paused=false;_up();};}
@@ -1835,8 +1835,6 @@ C.addEventListener('touchstart',e=>{if(state!=='play')return;for(const t of e.ch
 
 // ===================== v31: walk gait, HUD cleanup, art pass =====================
 const DRVCOL={tony:'#d6262b',rosa:'#2a6ad4',sal:'#2f8a3a'};
-S16.loco=function(p){if(!p||state!=='play')return false;if(p.bike||p.hp<=0||p.kd>0||p.hurt>8||p.spin>0||p.spinK>0||p.atk>0||p.grab||p.carry||p.z>3)return false;return true;};
-{const _s16d31=S16.draw;S16.draw=function(p,s){if(S16.loco(p))return false;return _s16d31(p,s);};}
 {const _tr31=tonyRig;tonyRig=function(p,extra){const o=_tr31(p,extra);if(p){const a=clamp((typeof acc==='number'?acc:0)/(1000/60),0,1),spd=Math.hypot(p.mvx||0,p.mvy||0),moving=(p.mv||0)>.08&&!(p.atk>0);o.ph=(p.anim||0)+(moving?spd*(p.bike?RIDE_CADENCE:WALK_CADENCE)*a:0);o.stride=p.bike?o.stride:12.2;o.wk=p.bike>1?0:clamp(p.mv||0,0,1)*(p.bike===1?.5:1);}return o;};}
 {const _sh31=softShadow;softShadow=function(x,y,w,z){_sh31(x,y,w,z);if(REFL||z)return;X.save();X.globalAlpha=.16;X.fillStyle='#000';X.beginPath();X.ellipse(x,y+1.2,w*.62,w*.14,0,0,7);X.fill();X.restore();};}
 {const _sp31=spark;spark=function(x,y,d){_sp31(x,y,d);fxPush({x,y,vx:0,vy:0,l:7,ring:5+d*3.2,c:'#fff6c8'});fxPush({x,y,vx:0,vy:0,l:5,c:'#fff',s:3.4});for(let i=0;i<3;i++)fxPush({x,y,vx:(Math.random()-.5)*5,vy:-1-Math.random()*3,l:10+Math.random()*6,c:i?'#ffd23a':'#fff',s:1.6});};}
@@ -1866,7 +1864,10 @@ drawHUD=function(){if(!P)return;const hpF=Math.min(1,P.hp/P.maxhp),drv=DRV(P),dn
 {const _dt31=drawToast;drawToast=function(){if(toastT>0){toastT--;const tw=Math.min(W-24,X.measureText(toast).width+18);X.font='bold 9px '+FONT;const w=Math.min(W-20,X.measureText(toast).width+16);hudChip(W/2-w/2,H-58,w,16);T_(toast,W/2-X.measureText(toast).width/2,H-46,'bold 9px '+FONT,'#fff');}};}
 {const _u31=update;update=function(){_u31();if(state!=='play'||!P||P.bike||UIK&&UIK.paused)return;if((P.mv||0)>.35){const prev=P._gait||0,now=P.anim||0;if(Math.floor(prev/Math.PI)!==Math.floor(now/Math.PI)){puff(P.x-P.face*5,P.y+1,'#cbb89a',HQ()?4:2,1.5);if(HQ())puff(P.x-P.face*2,P.y,'#8a8070',2,1);}P._gait=now;}else P._gait=P.anim||0;};}
 {const _rs31=reset;reset=function(){_rs31();if(P)P._gait=0;};}
-{const _dtn31=drawTony;drawTony=function(x,y,p,s=1,extra){if(state==='play'&&S16.loco&&S16.loco(p))s=(s||1)*1.1;return _dtn31(x,y,p,s,extra);};}
 {const _dr31=draw;draw=function(){_dr31();if(state!=='play'||REFL)return;X.setTransform(RS,0,0,RS,0,0);for(const c of picks){if(c.l<=0||c.z>18)continue;const x=c.x-camX,yy=c.y-c.z-8;if(x<-12||x>W+12)continue;X.save();X.globalAlpha=.35+.2*Math.sin(frame/7);X.strokeStyle=c.k==='coin'?'#ffe27a':c.k==='soda'?'#2fe0d0':c.k==='star'?'#fd0':'#fff';X.lineWidth=1;X.beginPath();X.ellipse(x,c.y+1,7,2.2,0,0,7);X.stroke();X.restore();}};}
+
+// ===================== v35: restore 16-bit idle/walk sprites =====================
+// On-foot locomotion now stays on S16/SPR frames (tony_idle*, tony_walk1-8, rosa/sal/dex walks).
+// Walk cycle timing still uses WALK_CADENCE so the 8-frame stride stays unhurried.
 </script>
 </body></html>
